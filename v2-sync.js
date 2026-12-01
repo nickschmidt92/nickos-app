@@ -13,7 +13,7 @@
 // separate from a failed save (nickos_unsaved): it keeps pushing and shows no red pill.
 // The next load re-sends it, and idempotency keys make that safe.
 
-export const ENTITIES = ['projects', 'tasks', 'decisions', 'docs', 'blockers', 'reviews'];
+export const ENTITIES = ['projects', 'tasks', 'decisions', 'docs', 'blockers', 'reviews', 'contacts'];
 const REF_FIELDS = ['projectId', 'parentProject'];
 const BATCH = 50;
 const MAX_PASSES = 3;
