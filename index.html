@@ -1513,6 +1513,7 @@
         </div>
     </div>
 
+    <script src="business.js?v=28"></script>
     <script>
         /* ═══════ APP STATE ═══════ */
         const FOLDERS = ["Billiards", "Budget", "Business Endeavors", "Cars", "Computer / Tech", "D.I.A. Inspections", "Dating", "Drone Biz", "Gambling", "Handyman Biz", "Heather", "House", "Investing", "Jolene", "LIFE", "Learning", "Me", "NexGenSpec", "Northbound Growth & Co.", "Notary Biz", "OpenClaw", "Prompts", "Purchases", "Radon Biz", "Rug Biz", "S.E.O.", "Task Manager", "Taxes", "To Do's", "VPS", "Vacations"];
@@ -1646,7 +1647,10 @@
         /* ═══════ HOME PAGE ═══════ */
         function renderHome(container) {
             const filter = appState.homeFilter || null; // null = all, or folder/project name
-            const filterType = appState.homeFilterType || 'folder'; // 'folder' or 'project'
+            const filterType = appState.homeFilterType || 'folder'; // 'business', 'folder' or 'project'
+            const projectLabel = (p) => p.title || p.name || p.id;
+            const bizIndex = NickOSBusiness.buildBusinessIndex(appState.projects);
+            const bizOf = (r) => NickOSBusiness.businessOf(r, bizIndex);
 
             // Filtered task set
             let tasks = appState.tasks;
@@ -1655,7 +1659,13 @@
             let blockers = appState.blockers;
             let filterLabel = 'All';
 
-            if (filter && filterType === 'folder') {
+            if (filter && filterType === 'business') {
+                tasks = tasks.filter(t => bizOf(t) === filter);
+                projects = projects.filter(p => bizOf(p) === filter);
+                decisions = decisions.filter(d => bizOf(d) === filter);
+                blockers = blockers.filter(b => bizOf(b) === filter);
+                filterLabel = filter;
+            } else if (filter && filterType === 'folder') {
                 tasks = tasks.filter(t => t.folder === filter);
                 projects = projects.filter(p => p.folder === filter);
                 decisions = decisions.filter(d => d.folder === filter);
@@ -1663,7 +1673,7 @@
                 filterLabel = filter;
             } else if (filter && filterType === 'project') {
                 const proj = appState.projects.find(p => p.id === filter);
-                filterLabel = proj ? proj.name : filter;
+                filterLabel = proj ? projectLabel(proj) : filter;
                 tasks = tasks.filter(t => t.projectId === filter);
                 decisions = decisions.filter(d => d.projectId === filter);
                 blockers = blockers.filter(b => b.projectId === filter);
@@ -1713,6 +1723,11 @@
 
                 <!-- Filter Bar -->
                 <div style="display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;">
+                    <select id="homeBusinessFilter" style="background:#1a1a2e;color:#e2e8f0;border:1px solid #2a2a2a;padding:8px 12px;border-radius:6px;font-size:14px;"
+                        onchange="appState.homeFilterType='business';appState.homeFilter=this.value||null;render();">
+                        <option value="">All Businesses</option>
+                        ${[...bizIndex.areas, NickOSBusiness.UNASSIGNED].map(a => '<option value="' + escapeHtml(a) + '"' + (filterType==='business' && filter===a ? ' selected' : '') + '>' + escapeHtml(a) + '</option>').join('')}
+                    </select>
                     <select style="background:#1a1a2e;color:#e2e8f0;border:1px solid #2a2a2a;padding:8px 12px;border-radius:6px;font-size:14px;"
                         onchange="appState.homeFilterType='folder';appState.homeFilter=this.value||null;render();">
                         <option value="">All Folders</option>
@@ -1721,7 +1736,7 @@
                     <select style="background:#1a1a2e;color:#e2e8f0;border:1px solid #2a2a2a;padding:8px 12px;border-radius:6px;font-size:14px;"
                         onchange="appState.homeFilterType='project';appState.homeFilter=this.value||null;render();">
                         <option value="">All Projects</option>
-                        ${appState.projects.map(p => '<option value="' + p.id + '"' + (filterType==='project' && filter===p.id ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>').join('')}
+                        ${appState.projects.map(p => '<option value="' + p.id + '"' + (filterType==='project' && filter===p.id ? ' selected' : '') + '>' + escapeHtml(projectLabel(p)) + '</option>').join('')}
                     </select>
                     ${filter ? '<button class="btn small" onclick="appState.homeFilter=null;render();">Clear Filter</button>' : ''}
                     ${filter ? '<span class="text-sm" style="color:#a78bfa;">Showing: ' + escapeHtml(filterLabel) + '</span>' : ''}
@@ -1791,13 +1806,40 @@
                 html += '</div>';
             }
 
+            // Businesses: open work per project area (T-01817)
+            if (!filter) {
+                const OPEN = ['INBOX','IN_PROGRESS','NEXT','WAITING'];
+                const rows = {};
+                const row = (a) => rows[a] || (rows[a] = { tasks: 0, overdue: 0, blockers: 0 });
+                appState.tasks.forEach(t => {
+                    if (!OPEN.includes(t.status)) return;
+                    const r = row(bizOf(t));
+                    r.tasks++;
+                    if (t.dueDate && t.dueDate < nowStr) r.overdue++;
+                });
+                appState.blockers.forEach(b => { if (b.status === 'OPEN') row(bizOf(b)).blockers++; });
+                const order = [...bizIndex.areas, NickOSBusiness.UNASSIGNED].filter(a => rows[a]);
+                if (order.length) {
+                    html += '<div class="section"><h2 class="section-title">🏢 Businesses</h2>';
+                    html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">';
+                    order.forEach(a => {
+                        const r = rows[a];
+                        html += '<div class="card business-card" style="cursor:pointer;" data-biz="' + escapeHtml(a) + '" onclick="appState.homeFilterType=\'business\';appState.homeFilter=this.dataset.biz;render();">';
+                        html += '<div style="font-weight:600;margin-bottom:6px;">' + escapeHtml(a) + '</div>';
+                        html += '<div class="text-sm text-muted">' + r.tasks + ' open' + (r.overdue ? ' &bull; <span style="color:#f87171;">' + r.overdue + ' overdue</span>' : '') + (r.blockers ? ' &bull; ' + r.blockers + ' blocker' + (r.blockers === 1 ? '' : 's') : '') + '</div>';
+                        html += '</div>';
+                    });
+                    html += '</div></div>';
+                }
+            }
+
             // Active Projects Progress
             if (projectProgress.length > 0 && !filter) {
                 html += '<div class="section"><h2 class="section-title">📁 Active Projects</h2>';
                 html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;">';
                 projectProgress.forEach(p => {
                     html += '<div class="card" style="cursor:pointer;" onclick="appState.homeFilterType=\'project\';appState.homeFilter=\'' + escapeHtml(p.id) + '\';render();">';
-                    html += '<div style="font-weight:600;margin-bottom:6px;">' + escapeHtml(p.name) + '</div>';
+                    html += '<div style="font-weight:600;margin-bottom:6px;">' + escapeHtml(projectLabel(p)) + '</div>';
                     html += '<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:#1a1a2e;margin-bottom:6px;">';
                     html += '<div style="width:' + p.pct + '%;background:#10b981;"></div></div>';
                     html += '<div class="text-sm text-muted">' + p.doneCount + '/' + p.taskCount + ' tasks done (' + p.pct + '%) &bull; <span class="badge status-' + p.status.toLowerCase() + '">' + p.status + '</span></div>';
@@ -3473,7 +3515,7 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
         window.saveToLocalStorage = saveToLocalStorage;
         window.render = render;
     </script>
-    <script type="module" src="cloud-sync.js?v=27"></script>
+    <script type="module" src="cloud-sync.js?v=28"></script>
     <script>
         // All tabs share one local copy, so an older tab's autosave could overwrite a newer
         // tab's unsaved edits. The newest tab wins; the older one stops and offers to take over.
