@@ -443,7 +443,7 @@
             color: #1e293b;
         }
 
-        select, input[type="text"], input[type="date"], textarea {
+        select, input[type="text"], input[type="date"], input[type="tel"], input[type="email"], textarea {
             background-color: #1e1e1e;
             border: 1px solid #2a2a2a;
             color: #e5e7eb;
@@ -454,13 +454,13 @@
             transition: all 0.15s ease;
         }
 
-        body.light-mode select, body.light-mode input[type="text"], body.light-mode input[type="date"], body.light-mode textarea {
+        body.light-mode select, body.light-mode input[type="text"], body.light-mode input[type="date"], body.light-mode input[type="tel"], body.light-mode input[type="email"], body.light-mode textarea {
             background-color: #ffffff;
             border-color: #cbd5e1;
             color: #1e293b;
         }
 
-        select:focus, input[type="text"]:focus, input[type="date"]:focus, textarea:focus {
+        select:focus, input[type="text"]:focus, input[type="date"]:focus, input[type="tel"]:focus, input[type="email"]:focus, textarea:focus {
             outline: none;
             border-color: #6366f1;
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
@@ -1116,6 +1116,7 @@
             .modal input, .modal select, .modal textarea { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; font-size: 16px; }
             /* iOS gives a date field its own width and height unless told not to. */
             .modal input[type="date"] { -webkit-appearance: none; appearance: none; display: block; height: 38px; }
+            .modal input[type="checkbox"] { width: auto; flex: 0 0 auto; }
             .modal input[type="date"]::-webkit-date-and-time-value { text-align: left; }
             .modal .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
             .modal .form-row > * { min-width: 0; }
@@ -1144,6 +1145,12 @@
                     <a class="nav-link" data-page="projects">
                         <span class="nav-icon">📁</span>
                         <span>Projects</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="contacts">
+                        <span class="nav-icon">👥</span>
+                        <span>Contacts</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -1199,6 +1206,7 @@
                 <div class="nav-tab active" data-page="home">🏠</div>
                 <div class="nav-tab" data-page="tasks">📋</div>
                 <div class="nav-tab" data-page="projects">📁</div>
+                <div class="nav-tab" data-page="contacts">👥</div>
                 <div class="nav-tab" data-page="triage">🎯</div>
                 <div class="nav-tab" data-page="review">✅</div>
             </div>
@@ -1505,6 +1513,91 @@
         </div>
     </div>
 
+    <!-- CONTACT MODAL (T-01817) -->
+    <div class="modal-overlay" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="contactModalTitle">New Contact</h2>
+                <button class="btn icon" onclick="closeContactModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="contactName">Name *</label>
+                    <input type="text" id="contactName" placeholder="Full name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="contactKind">Type</label>
+                        <select id="contactKind" onchange="refreshContactStatuses()"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="contactStatus">Stage</label>
+                        <select id="contactStatus"></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Businesses</span>
+                    <div id="contactBusinesses" style="display:flex;flex-wrap:wrap;gap:6px 14px;"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="contactPhone">Phone</label>
+                        <input type="tel" id="contactPhone" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="contactEmail">Email</label>
+                        <input type="email" id="contactEmail" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="contactCompany">Company</label>
+                        <input type="text" id="contactCompany">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="contactSource">Lead source</label>
+                        <input type="text" id="contactSource" list="contactSourceList" placeholder="Referral, Google, LinkedIn...">
+                        <datalist id="contactSourceList"></datalist>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="contactReferredBy">Referred by</label>
+                    <select id="contactReferredBy"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="contactAddress">Address</label>
+                    <input type="text" id="contactAddress">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="contactLastContact">Last contact</label>
+                        <input type="date" id="contactLastContact">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="contactFollowUp">Follow up on</label>
+                        <input type="date" id="contactFollowUp">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="contactSocials">Social profiles (one per line)</label>
+                    <textarea id="contactSocials" rows="2" placeholder="https://www.linkedin.com/in/..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="contactTags">Tags (comma-separated)</label>
+                    <input type="text" id="contactTags">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="contactNotes">Notes</label>
+                    <textarea id="contactNotes" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeContactModal()">Cancel</button>
+                <button class="btn primary" onclick="saveContact()">Save Contact</button>
+            </div>
+        </div>
+    </div>
+
     <!-- SEARCH OVERLAY -->
     <div class="search-overlay" id="searchOverlay">
         <div class="search-panel">
@@ -1513,7 +1606,8 @@
         </div>
     </div>
 
-    <script src="business.js?v=28"></script>
+    <script src="business.js?v=29"></script>
+    <script src="contacts.js?v=29"></script>
     <script>
         /* ═══════ APP STATE ═══════ */
         const FOLDERS = ["Billiards", "Budget", "Business Endeavors", "Cars", "Computer / Tech", "D.I.A. Inspections", "Dating", "Drone Biz", "Gambling", "Handyman Biz", "Heather", "House", "Investing", "Jolene", "LIFE", "Learning", "Me", "NexGenSpec", "Northbound Growth & Co.", "Notary Biz", "OpenClaw", "Prompts", "Purchases", "Radon Biz", "Rug Biz", "S.E.O.", "Task Manager", "Taxes", "To Do's", "VPS", "Vacations"];
@@ -1530,6 +1624,9 @@
             docs: [],
             blockers: [],
             reviews: [],
+            contacts: [],
+            contactFilters: { business: '', kind: '', status: 'OPEN', q: '' },
+            editingContactId: null,
             aiPhoneChecklist: {},
             currentPage: 'home',
             taskView: 'list',
@@ -1638,6 +1735,7 @@
                 case 'home': renderHome(container); break;
                 case 'tasks': renderTasks(container); break;
                 case 'projects': renderProjects(container); break;
+                case 'contacts': renderContacts(container); break;
                 case 'triage': renderTriage(container); break;
                 case 'review': renderReview(container); break;
                 case 'aiphone': renderAIPhone(container); break;
@@ -1804,6 +1902,19 @@
                 html += '<div class="section"><h2 class="section-title" style="color:#ef4444;">⚠️ Overdue (' + overdue.length + ')</h2>';
                 html += overdue.slice(0, 5).map(t => renderTaskCard(t)).join('');
                 html += '</div>';
+            }
+
+            // Follow-ups due (T-01817): contacts whose follow-up date has come, in every view of Home
+            {
+                const dueContacts = NickOSContacts.followUpsDue(
+                    filter && filterType === 'business' ? (appState.contacts || []).filter(c => (c.businesses || []).includes(filter)) : (appState.contacts || []),
+                    nowStr);
+                if (dueContacts.length) {
+                    html += '<div class="section"><h2 class="section-title">📞 Follow-ups due (' + dueContacts.length + ')</h2>';
+                    html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">' + dueContacts.slice(0, 6).map(c => contactCard(c, nowStr)).join('') + '</div>';
+                    if (dueContacts.length > 6) html += '<button class="btn small" style="margin-top:8px;" onclick="appState.contactFilters.status=\'OPEN\';navigateTo(\'contacts\')">All ' + dueContacts.length + ' in Contacts</button>';
+                    html += '</div>';
+                }
             }
 
             // Businesses: open work per project area (T-01817)
@@ -3079,10 +3190,10 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
 
         // The app only holds live records. An exact id can still be read from the server, so
         // an archived record can be looked at, read-only. Archived text search needs an API change.
-        const ID_ENTITY = { T: 'tasks', P: 'projects', D: 'decisions', DOC: 'docs', B: 'blockers', R: 'reviews' };
+        const ID_ENTITY = { T: 'tasks', P: 'projects', D: 'decisions', DOC: 'docs', B: 'blockers', R: 'reviews', C: 'contacts' };
 
         async function lookupById(raw) {
-            const m = raw.trim().match(/^(doc|t|p|d|b|r)-[a-z0-9]{3,}$/i);
+            const m = raw.trim().match(/^(doc|t|p|d|b|r|c)-[a-z0-9]{3,}$/i);
             const getRecord = window.nickosCloud?.getRecord;
             if (!m || !getRecord) return;
             const entity = ID_ENTITY[m[1].toUpperCase()];
@@ -3101,6 +3212,155 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
         }
 
         /* ═══════ UTILITIES ═══════ */
+        /* ═══════ CONTACTS (T-01817) ═══════ */
+        const NC = window.NickOSContacts;
+        const contactBusinessOptions = () => [...NickOSBusiness.buildBusinessIndex(appState.projects).areas, 'Personal'];
+        const contactOpenBusinesses = { list: [] };
+
+        function fillOptions(id, items) {
+            const el = document.getElementById(id);
+            el.innerHTML = items.map(o => '<option value="' + escapeHtml(o.value) + '">' + escapeHtml(o.label) + '</option>').join('');
+        }
+
+        function refreshContactStatuses() {
+            const kind = document.getElementById('contactKind').value;
+            const el = document.getElementById('contactStatus');
+            const keep = el.value;
+            fillOptions('contactStatus', NC.statusesFor(kind));
+            el.value = NC.fitStatus(kind, keep);
+        }
+
+        function openContactModal(contactId = null) {
+            appState.editingContactId = contactId;
+            const c = contactId ? (appState.contacts || []).find(x => x.id === contactId) : null;
+            const kind = c?.kind || 'CLIENT';
+            document.getElementById('contactModalTitle').textContent = c ? 'Edit Contact' : 'New Contact';
+            fillOptions('contactKind', NC.KINDS);
+            fillOptions('contactStatus', NC.statusesFor(kind));
+            fillOptions('contactReferredBy', [{ value: '', label: 'Nobody' }, ...(appState.contacts || [])
+                .filter(x => x.id !== contactId).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
+                .map(x => ({ value: x.id, label: x.name || x.id }))]);
+            document.getElementById('contactSourceList').innerHTML = NC.SOURCES.map(v => '<option value="' + escapeHtml(v) + '">').join('');
+            setField('contactName', c?.name || '');
+            setField('contactKind', kind);
+            setField('contactStatus', c?.status || NC.defaultStatus(kind));
+            setField('contactPhone', c?.phone || '');
+            setField('contactEmail', c?.email || '');
+            setField('contactCompany', c?.company || '');
+            setField('contactSource', c?.source || '');
+            setField('contactReferredBy', c?.referredBy || '');
+            setField('contactAddress', c?.address || '');
+            setField('contactLastContact', c?.lastContactDate || '');
+            setField('contactFollowUp', c?.followUpDate || '');
+            setField('contactSocials', (c?.socials || []).join('\n'));
+            setField('contactTags', (c?.tags || []).join(', '));
+            setField('contactNotes', c?.notes || '');
+            // Businesses: one checkbox each. A stored business that no project uses any more still shows, ticked.
+            const chosen = Array.isArray(c?.businesses) ? c.businesses : (appState.contactFilters.business && !c ? [appState.contactFilters.business] : []);
+            contactOpenBusinesses.list = Array.isArray(c?.businesses) ? [...c.businesses] : [];
+            const options = [...new Set([...contactBusinessOptions(), ...chosen])];
+            document.getElementById('contactBusinesses').innerHTML = options.map(a =>
+                '<label style="display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;"><input type="checkbox" value="' + escapeHtml(a) + '"' + (chosen.includes(a) ? ' checked' : '') + '> ' + escapeHtml(a) + '</label>').join('');
+            document.getElementById('contactModal').classList.add('active');
+        }
+
+        function closeContactModal() {
+            document.getElementById('contactModal').classList.remove('active');
+        }
+
+        function saveContact() {
+            const name = document.getElementById('contactName').value.trim();
+            if (!name) { alert('Name is required'); return; }
+            const businesses = [...document.querySelectorAll('#contactBusinesses input:checked')].map(i => i.value);
+            const now = new Date().toISOString();
+            if (!appState.contacts) appState.contacts = [];
+            if (appState.editingContactId) {
+                const c = appState.contacts.find(x => x.id === appState.editingContactId);
+                if (!c) { closeContactModal(); return; }
+                let changed = writeFields(c, [
+                    ['name', 'contactName', trimmed], ['kind', 'contactKind'], ['status', 'contactStatus'],
+                    ['phone', 'contactPhone', trimmed], ['email', 'contactEmail', trimmed], ['company', 'contactCompany', trimmed],
+                    ['source', 'contactSource', trimmed], ['referredBy', 'contactReferredBy'], ['address', 'contactAddress', trimmed],
+                    ['lastContactDate', 'contactLastContact'], ['followUpDate', 'contactFollowUp'],
+                    ['socials', 'contactSocials', NC.parseList], ['tags', 'contactTags', tagList], ['notes', 'contactNotes']
+                ]);
+                if (!NC.sameList(businesses, contactOpenBusinesses.list)) { c.businesses = businesses; changed = true; }
+                if (changed) c.lastTouchedDate = now;
+            } else {
+                const val = (id) => document.getElementById(id).value;
+                appState.contacts.push({
+                    id: generateId('C'),
+                    name,
+                    kind: val('contactKind'),
+                    status: val('contactStatus'),
+                    businesses,
+                    phone: val('contactPhone').trim(),
+                    email: val('contactEmail').trim(),
+                    company: val('contactCompany').trim(),
+                    source: val('contactSource').trim(),
+                    referredBy: val('contactReferredBy'),
+                    address: val('contactAddress').trim(),
+                    lastContactDate: val('contactLastContact'),
+                    followUpDate: val('contactFollowUp'),
+                    socials: NC.parseList(val('contactSocials')),
+                    tags: tagList(val('contactTags')),
+                    notes: val('contactNotes'),
+                    createdDate: now,
+                    lastTouchedDate: now
+                });
+            }
+            saveToLocalStorage();
+            closeContactModal();
+            render();
+        }
+
+        function contactCard(c, today) {
+            const due = NC.day(c.followUpDate);
+            const late = due && due <= today && NC.isOpen(c);
+            const bits = [NC.label(NC.KINDS, c.kind), NC.label(NC.statusesFor(c.kind), c.status), c.company, (c.businesses || []).join(' · ')].filter(Boolean);
+            let html = '<div class="card contact-card" style="cursor:pointer;" data-id="' + escapeHtml(c.id) + '" onclick="openContactModal(this.dataset.id)">';
+            html += '<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;">';
+            html += '<div style="font-weight:600;overflow-wrap:anywhere;">' + escapeHtml(c.name || c.id) + '</div>';
+            if (due) html += '<div class="text-sm" style="white-space:nowrap;color:' + (late ? '#f87171' : '#9ca3af') + ';">' + (late ? 'Follow up ' : 'Next ') + escapeHtml(due.slice(5).replace('-', '/')) + '</div>';
+            html += '</div>';
+            html += '<div class="text-sm text-muted" style="margin-top:4px;overflow-wrap:anywhere;">' + bits.map(escapeHtml).join(' &bull; ') + '</div>';
+            const reach = [c.phone ? '<a href="tel:' + escapeHtml(c.phone) + '" onclick="event.stopPropagation()">' + escapeHtml(c.phone) + '</a>' : '',
+                           c.email ? '<a href="mailto:' + escapeHtml(c.email) + '" onclick="event.stopPropagation()">' + escapeHtml(c.email) + '</a>' : ''].filter(Boolean);
+            if (reach.length) html += '<div class="text-sm" style="margin-top:4px;overflow-wrap:anywhere;">' + reach.join(' &bull; ') + '</div>';
+            html += '</div>';
+            return html;
+        }
+
+        function renderContacts(container) {
+            const f = appState.contactFilters || (appState.contactFilters = { business: '', kind: '', status: 'OPEN', q: '' });
+            const all = appState.contacts || [];
+            const list = NC.filterContacts(all, f);
+            const today = new Date().toISOString().split('T')[0];
+            const due = NC.followUpsDue(list, today);
+            const sel = (key, opts) => '<select data-key="' + key + '" onchange="appState.contactFilters[this.dataset.key]=this.value;render();" style="background:#1a1a2e;color:#e2e8f0;border:1px solid #2a2a2a;padding:8px 12px;border-radius:6px;font-size:14px;">' +
+                opts.map(o => '<option value="' + escapeHtml(o.value) + '"' + (f[key] === o.value ? ' selected' : '') + '>' + escapeHtml(o.label) + '</option>').join('') + '</select>';
+            const stages = [{ value: 'OPEN', label: 'Open stages' }, { value: '', label: 'All stages' },
+                ...[...NC.PIPELINE, ...NC.SIMPLE].filter((s, i, a) => a.findIndex(x => x.value === s.value) === i)];
+            let html = '<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
+                '<h1 class="page-title">Contacts</h1><button class="btn primary" onclick="openContactModal()">+ Contact</button></div>';
+            html += '<div style="display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;">' +
+                sel('business', [{ value: '', label: 'All businesses' }, ...contactBusinessOptions().map(a => ({ value: a, label: a }))]) +
+                sel('kind', [{ value: '', label: 'All types' }, ...NC.KINDS]) +
+                sel('status', stages) +
+                '<input type="text" id="contactSearch" placeholder="Search name, company, email..." value="' + escapeHtml(f.q || '') + '" oninput="appState.contactFilters.q=this.value;clearTimeout(window.__contactQ);window.__contactQ=setTimeout(()=>{render();const i=document.getElementById(\'contactSearch\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);" style="flex:1;min-width:180px;">' +
+                '</div>';
+            if (due.length) {
+                html += '<div class="section"><h2 class="section-title">📞 Follow-ups due (' + due.length + ')</h2>';
+                html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">' + due.map(c => contactCard(c, today)).join('') + '</div></div>';
+            }
+            html += '<div class="section"><h2 class="section-title">' + list.length + ' of ' + all.length + ' contacts</h2>';
+            if (!all.length) html += '<div class="card text-muted">No contacts yet. Add the first one with + Contact.</div>';
+            else if (!list.length) html += '<div class="card text-muted">Nobody matches these filters.</div>';
+            else html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">' + list.map(c => contactCard(c, today)).join('') + '</div>';
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
         function generateId(prefix) {
             const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
             let id = '';
@@ -3163,7 +3423,8 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
             decisions: appState.decisions.length,
             docs: appState.docs.length,
             blockers: appState.blockers.length,
-            reviews: appState.reviews.length
+            reviews: appState.reviews.length,
+                        contacts: (appState.contacts || []).length
         };
 
         function saveToLocalStorage() {
@@ -3178,7 +3439,8 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
                         decisions: appState.decisions.length,
                         docs: appState.docs.length,
                         blockers: appState.blockers.length,
-                        reviews: appState.reviews.length
+                        reviews: appState.reviews.length,
+                        contacts: (appState.contacts || []).length
                     },
                     currentPage: appState.currentPage,
                     taskFilters: appState.taskFilters,
@@ -3188,7 +3450,8 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
                     decisions: appState.decisions,
                     docs: appState.docs,
                     blockers: appState.blockers,
-                    reviews: appState.reviews
+                    reviews: appState.reviews,
+                    contacts: appState.contacts || []
                 };
                 localStorage.setItem('nickos_v4', JSON.stringify(payload));
             } catch (e) {
@@ -3212,7 +3475,7 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
                 // MERGE RULE: Inline HTML data is ALWAYS the boot source of truth.
                 // localStorage items with NEW IDs are added (runtime-created items survive).
                 // Inline items are NEVER overwritten by localStorage.
-                const entityKeys = ['tasks', 'projects', 'decisions', 'docs', 'blockers', 'reviews'];
+                const entityKeys = ['tasks', 'projects', 'decisions', 'docs', 'blockers', 'reviews', 'contacts'];
                 entityKeys.forEach(key => {
                     if (!data[key] || !Array.isArray(data[key])) return;
                     const inlineIds = new Set((appState[key] || []).map(item => item.id));
@@ -3267,14 +3530,16 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
                     decisions: appState.decisions.length,
                     docs: appState.docs.length,
                     blockers: appState.blockers.length,
-                    reviews: appState.reviews.length
+                    reviews: appState.reviews.length,
+                        contacts: (appState.contacts || []).length
                 },
                 tasks: appState.tasks,
                 projects: appState.projects,
                 decisions: appState.decisions,
                 docs: appState.docs,
                 blockers: appState.blockers,
-                reviews: appState.reviews
+                reviews: appState.reviews,
+                    contacts: appState.contacts || []
             };
             const json = JSON.stringify(data, null, 2);
             const blob = new Blob([json], { type: 'application/json' });
@@ -3293,7 +3558,7 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
             reader.onload = function(event) {
                 try {
                     const data = JSON.parse(event.target.result);
-                    const entityKeys = ['tasks', 'projects', 'decisions', 'docs', 'blockers', 'reviews'];
+                    const entityKeys = ['tasks', 'projects', 'decisions', 'docs', 'blockers', 'reviews', 'contacts'];
                     const found = entityKeys.filter(k => data[k] && Array.isArray(data[k]));
                     if (found.length === 0) { alert('Invalid import file.'); return; }
                     const summary = found.map(k => k + ': ' + data[k].length).join(', ');
@@ -3495,7 +3760,7 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
         /* ═══════ COWORK API ═══════ */
         window.nickosInject = function(data, mode) {
             mode = mode || 'merge';
-            const entityKeys = ['tasks', 'projects', 'decisions', 'docs', 'blockers', 'reviews'];
+            const entityKeys = ['tasks', 'projects', 'decisions', 'docs', 'blockers', 'reviews', 'contacts'];
             entityKeys.forEach(key => {
                 if (!data[key] || !Array.isArray(data[key])) return;
                 if (mode === 'replace') { appState[key] = data[key]; }
@@ -3515,7 +3780,7 @@ ${document.getElementById('reviewFollowup').value || 'N/A'}`;
         window.saveToLocalStorage = saveToLocalStorage;
         window.render = render;
     </script>
-    <script type="module" src="cloud-sync.js?v=28"></script>
+    <script type="module" src="cloud-sync.js?v=29"></script>
     <script>
         // All tabs share one local copy, so an older tab's autosave could overwrite a newer
         // tab's unsaved edits. The newest tab wins; the older one stops and offers to take over.
