@@ -1726,7 +1726,7 @@
                     <select id="homeBusinessFilter" style="background:#1a1a2e;color:#e2e8f0;border:1px solid #2a2a2a;padding:8px 12px;border-radius:6px;font-size:14px;"
                         onchange="appState.homeFilterType='business';appState.homeFilter=this.value||null;render();">
                         <option value="">All Businesses</option>
-                        ${[...bizIndex.areas, NickOSBusiness.UNASSIGNED].map(a => '<option value="' + escapeHtml(a) + '"' + (filterType==='business' && filter===a ? ' selected' : '') + '>' + escapeHtml(a) + '</option>').join('')}
+                        ${[...bizIndex.areas, NickOSBusiness.UNASSIGNED].map(a => '<option value="' + escapeHtml(a).replace(/"/g, '&quot;') + '"' + (filterType==='business' && filter===a ? ' selected' : '') + '>' + escapeHtml(a) + '</option>').join('')}
                     </select>
                     <select style="background:#1a1a2e;color:#e2e8f0;border:1px solid #2a2a2a;padding:8px 12px;border-radius:6px;font-size:14px;"
                         onchange="appState.homeFilterType='folder';appState.homeFilter=this.value||null;render();">
@@ -1824,7 +1824,7 @@
                     html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">';
                     order.forEach(a => {
                         const r = rows[a];
-                        html += '<div class="card business-card" style="cursor:pointer;" data-biz="' + escapeHtml(a) + '" onclick="appState.homeFilterType=\'business\';appState.homeFilter=this.dataset.biz;render();">';
+                        html += '<div class="card business-card" style="cursor:pointer;" data-biz="' + escapeHtml(a).replace(/"/g, '&quot;') + '" onclick="appState.homeFilterType=\'business\';appState.homeFilter=this.dataset.biz;render();">';
                         html += '<div style="font-weight:600;margin-bottom:6px;">' + escapeHtml(a) + '</div>';
                         html += '<div class="text-sm text-muted">' + r.tasks + ' open' + (r.overdue ? ' &bull; <span style="color:#f87171;">' + r.overdue + ' overdue</span>' : '') + (r.blockers ? ' &bull; ' + r.blockers + ' blocker' + (r.blockers === 1 ? '' : 's') : '') + '</div>';
                         html += '</div>';

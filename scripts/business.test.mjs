@@ -79,3 +79,10 @@ test('the Dashboard names projects by title, not the legacy name field only 3 pr
   assert.doesNotMatch(html, /escapeHtml\(p\.name\)/);
   assert.doesNotMatch(html, /proj\.name\b/);
 });
+
+test('a business name with a double quote cannot break out of the option value or data-biz attribute', () => {
+  assert.doesNotMatch(html, /'<option value="' \+ escapeHtml\(a\) \+ '"'/);
+  assert.doesNotMatch(html, /data-biz="' \+ escapeHtml\(a\) \+ '"/);
+  assert.match(html, /'<option value="' \+ escapeHtml\(a\)\.replace\(\/"\/g, '&quot;'\)/);
+  assert.match(html, /data-biz="' \+ escapeHtml\(a\)\.replace\(\/"\/g, '&quot;'\)/);
+});
